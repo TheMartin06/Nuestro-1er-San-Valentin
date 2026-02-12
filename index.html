@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para mi persona favorita</title>
+    <style>
+        :root {
+            --color-amor: #d63384;
+            --color-fondo: #fff5f5;
+            --color-tarjeta: rgba(255, 255, 255, 0.95);
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--color-fondo) 0%, #fed7e2 100%);
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #4a4a4a;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        /* --- PANTALLA DE INICIO (BIENVENIDA) --- */
+        #pantalla-inicio {
+            position: absolute;
+            z-index: 100;
+            text-align: center;
+            transition: opacity 0.8s ease;
+            padding: 20px;
+        }
+
+        .corazon-grande { 
+            color: #ff4d6d; 
+            font-size: 80px; 
+            animation: latido 1.2s infinite; 
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+
+        @keyframes latido {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+            100% { transform: scale(1); }
+        }
+
+        #contador-inicio {
+            font-size: 1.6rem;
+            font-weight: bold;
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(214, 51, 132, 0.2);
+            color: var(--color-amor);
+            margin-bottom: 20px;
+        }
+
+        #frase-dinamica {
+            font-style: italic;
+            font-size: 1.2rem;
+            color: #702459;
+            height: 3em;
+            transition: opacity 0.5s;
+        }
+
+        .boton-entrar {
+            background: var(--color-amor);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(214, 51, 132, 0.3);
+            margin-top: 20px;
+        }
+
+        /* --- CONTENEDOR DEL SLIDER (HISTORIA) --- */
+        #contenedor-historia {
+            display: none; 
+            opacity: 0;
+            transition: opacity 0.8s ease;
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            height: 85vh;
+            z-index: 10;
+        }
+
+        /* Botón de volver/cerrar */
+        .btn-cerrar {
+            position: absolute;
+            top: -10px;
+            right: 10px;
+            background: white;
+            color: var(--color-amor);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 30;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .slide {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: transform 0.6s ease-in-out, opacity 0.6s ease-in-out;
+            display: flex;
+            flex-direction: column;
+            background: var(--color-tarjeta);
+            border-radius: 30px;
+            box-shadow: 0 15px 35px rgba(214, 51, 132, 0.15);
+            overflow: hidden;
+            transform: translateX(100%);
+        }
+
+        .slide.active { opacity: 1; transform: translateX(0); }
+        .slide.prev { transform: translateX(-100%); }
+
+        .foto-container { width: 100%; height: 55%; background-color: #eee; overflow: hidden; }
+        .foto-container img { width: 100%; height: 100%; object-fit: cover; }
+
+        .contenido-texto {
+            padding: 25px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            flex-grow: 1;
+        }
+
+        .contenido-texto h2 { color: var(--color-amor); margin-top: 0; }
+        .contenido-texto p { line-height: 1.5; font-style: italic; font-size: 1rem; }
+
+        /* --- NAVEGACIÓN --- */
+        .controles {
+            position: absolute;
+            bottom: 20px;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 20px;
+            box-sizing: border-box;
+            z-index: 20;
+        }
+
+        .btn-nav {
+            background: var(--color-amor);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn-nav:disabled { background: #ccc; }
+
+        /* --- LLUVIA DE CORAZONES --- */
+        .falling-heart {
+            position: absolute;
+            top: -20px;
+            color: #ff4d6d;
+            animation: falling linear forwards;
+            pointer-events: none;
+            z-index: 1;
+        }
+        @keyframes falling { to { transform: translateY(110vh) rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <div id="pantalla-inicio">
+        <div class="corazon-grande">❤</div>
+        <h1>Nuestra Historia</h1>
+        <div id="contador-inicio">Calculando tiempo...</div>
+        <div id="frase-dinamica">"Cargando un mensaje de amor..."</div>
+        <button class="boton-entrar" onclick="mostrarHistoria()">Ver nuestra historia</button>
+    </div>
+
+    <div id="contenedor-historia">
+        <button class="btn-cerrar" onclick="volverInicio()">×</button>
+        
+        <div class="slide active">
+            <div class="foto-container"><img src="Capturainsta.jpg"></div>
+            <div class="contenido-texto">
+                <h2>Nuestra Esencia</h2>
+                <p>"Sé que no es nuestro comienzo como tal, pero esta captura significa para mí mucho más de lo que la captura puede decir".</p>
+            </div>
+        </div>
+        <div class="slide">
+            <div class="foto-container"><img src="IMG-20250621-WA0011.jpg"></div>
+            <div class="contenido-texto">
+                <h2>Nuestro Primer Paso</h2>
+                <p>"Que pudieses conocer a mi abuela y que ella te haya aceptado tan bien me llenó el corazón y me confirmó que te debo cuidar hasta el fin de nuestros días".</p>
+            </div>
+        </div>
+        <div class="slide">
+            <div class="foto-container"><img src="IMG-20250826-WA0004.jpg"></div>
+            <div class="contenido-texto">
+                <h2>Nuestras Risas</h2>
+                <p>"Aunque en ocasiones tu forma de ser me abruma, tenerte, hacernos reír y crear nuestra historia con risas y anécdotas me hace ser el hombre más feliz del mundo".</p>
+            </div>
+        </div>
+        <div class="slide">
+            <div class="foto-container"><img src="IMG_20251009_201151.jpg"></div>
+            <div class="contenido-texto">
+                <h2>Atardeceres Juntos</h2>
+                <p>"El tener un coche y poder ir a cualquier sitio contigo me llena el alma... este atardecer en Cáceres demuestra que todo es más bonito a tu lado".</p>
+            </div>
+        </div>
+        <div class="slide">
+            <div class="foto-container"><img src="IMG-20250712-WA0016.jpg"></div>
+            <div class="contenido-texto">
+                <h2>Cómplices bajo las Estrellas</h2>
+                <p>"Primeras fiestas juntos como tal, donde ya nos iba conociendo la gente, esta foto representa mucho, tanto que le tengo un especial cariño".</p>
+            </div>
+        </div>
+        <div class="slide">
+            <div class="foto-container"><img src="IMG-20251226-WA0050.jpg"></div>
+            <div class="contenido-texto">
+                <h2>Cariño Infinito</h2>
+                <p>"Aunque no siempre estás en tu mejor momento, esta foto en el Meandro me hace saber que cuidarte, quererte y ayudarte... ha sido una de las mejores decisiones de mi vida".</p>
+            </div>
+        </div>
+
+        <div class="controles">
+            <button class="btn-nav" id="prevBtn" onclick="cambiarSlide(-1)" disabled>Anterior</button>
+            <button class="btn-nav" id="nextBtn" onclick="cambiarSlide(1)">Siguiente</button>
+        </div>
+    </div>
+
+    <script>
+        // --- NAVEGACIÓN ENTRE PANTALLAS ---
+        function mostrarHistoria() {
+            const inicio = document.getElementById('pantalla-inicio');
+            const historia = document.getElementById('contenedor-historia');
+            inicio.style.opacity = '0';
+            setTimeout(() => {
+                inicio.style.display = 'none';
+                historia.style.display = 'flex';
+                setTimeout(() => { historia.style.opacity = '1'; }, 50);
+            }, 800);
+        }
+
+        function volverInicio() {
+            const inicio = document.getElementById('pantalla-inicio');
+            const historia = document.getElementById('contenedor-historia');
+            historia.style.opacity = '0';
+            setTimeout(() => {
+                historia.style.display = 'none';
+                inicio.style.display = 'block';
+                setTimeout(() => { inicio.style.opacity = '1'; }, 50);
+                // Reiniciar el slider al inicio
+                reiniciarSlider();
+            }, 800);
+        }
+
+        // --- LÓGICA DEL SLIDER ---
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+
+        function cambiarSlide(direccion) {
+            slides[currentSlide].classList.remove('active');
+            if(direccion === 1) slides[currentSlide].classList.add('prev');
+            else slides[currentSlide].classList.remove('prev');
+
+            currentSlide += direccion;
+            slides[currentSlide].classList.add('active');
+            slides[currentSlide].classList.remove('prev');
+
+            actualizarBotones();
+        }
+
+        function reiniciarSlider() {
+            slides.forEach(s => s.classList.remove('active', 'prev'));
+            currentSlide = 0;
+            slides[0].classList.add('active');
+            actualizarBotones();
+        }
+
+        function actualizarBotones() {
+            document.getElementById('prevBtn').disabled = currentSlide === 0;
+            document.getElementById('nextBtn').disabled = currentSlide === slides.length - 1;
+        }
+
+        // --- CONTADOR ---
+        const fechaInicio = new Date('2025-04-20T00:00:00');
+        function actualizarContador() {
+            const ahora = new Date();
+            const diff = ahora - fechaInicio;
+            const d = Math.floor(diff / 86400000);
+            const h = Math.floor((diff / 3600000) % 24);
+            const m = Math.floor((diff / 60000) % 60);
+            const s = Math.floor((diff / 1000) % 60);
+            document.getElementById('contador-inicio').innerHTML = `${d} días, ${h}h, ${m}m y ${s}s`;
+        }
+        setInterval(actualizarContador, 1000);
+        actualizarContador();
+
+        // --- FRASES ---
+        const frases = ["Eres mi momento favorito del día", "La mejor decisión fue decirte que sí", "Gracias por cada segundo a mi lado", "A tu lado, la vida es mucho más bonita", "Me encanta nuestra historia", "Por muchos San Valentines más"];
+        function cambiarFrase() {
+            const el = document.getElementById('frase-dinamica');
+            el.style.opacity = 0;
+            setTimeout(() => {
+                el.innerText = `"${frases[Math.floor(Math.random() * frases.length)]}"`;
+                el.style.opacity = 1;
+            }, 500);
+        }
+        setInterval(cambiarFrase, 4000);
+
+        // --- CORAZONES ---
+        setInterval(() => {
+            const h = document.createElement('div');
+            h.classList.add('falling-heart');
+            h.innerHTML = '❤';
+            h.style.left = Math.random() * 100 + 'vw';
+            h.style.fontSize = (Math.random() * 20 + 10) + 'px';
+            h.style.animationDuration = (Math.random() * 3 + 2) + 's';
+            document.body.appendChild(h);
+            setTimeout(() => h.remove(), 5000);
+        }, 300);
+    </script>
+</body>
+</html>
